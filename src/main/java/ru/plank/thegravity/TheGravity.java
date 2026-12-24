@@ -1,9 +1,8 @@
 package ru.plank.thegravity;
 
-import net.minecraftforge.event.tick.ServerTickEvent;
+import net.minecraftforge.event.TickEvent.ServerTickEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
-import net.minecraft.server.MinecraftServer;
 
 @Mod(TheGravity.MOD_ID)
 public final class TheGravity {
@@ -21,7 +20,7 @@ public final class TheGravity {
         }
         ticks = 0;
 
-        MinecraftServer server = event.getServer();
+        var server = event.server();
         for (var level : server.getAllLevels()) {
             GravityEngine.applyToLoadedPlayerAreas(level);
         }
