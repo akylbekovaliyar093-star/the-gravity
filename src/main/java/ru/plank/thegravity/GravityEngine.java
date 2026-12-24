@@ -7,7 +7,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.chunk.ChunkStatus;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -89,7 +89,6 @@ final class GravityEngine {
             return;
         }
 
-        // Clear all sources first, preserving room for every block to move exactly one block down.
         for (FallingBlock block : falling) {
             level.setBlock(block.source(), Blocks.AIR.defaultBlockState(), 3);
         }
