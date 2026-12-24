@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Set;
 
 final class GravityEngine {
-    private static final int CHUNK_RADIUS = 6;
+    private static final int CHUNK_RADIUS = 4;
 
     private GravityEngine() {}
 
@@ -55,29 +55,33 @@ final class GravityEngine {
     private static void moveColumnDown(ServerLevel level, int x, int z) {
         int minY = level.getMinY();
         int maxY = level.getMaxY();
-
         List<FallingBlock> falling = new ArrayList<>();
-        int runStart = -1;
 
-        for (int y = minY; y < maxY; y++) {
-            BlockPos pos = new BlockPos(x, y, z);
-            boolean occupied = !level.getBlockState(pos).isAir();
+        int y = minY;
+        while (y < maxY) {
+            BlockPos current = new BlockPos(x, y, z);
+            if (level.getBlockState(current).isAir()) {
+                y++;
+                continue;
+            }
 
-            if (occupied && runStart < 0) {
-                runStart = y;
-            } else if (!occupied && runStart >= 0) {
-                if (runStart > minY && level.getBlockState(new BlockPos(x, runStart - 1, z)).isAir()) {
-                    for (int moveY = runStart; moveY < y; moveY++) {
-                        BlockPos source = new BlockPos(x, moveY, z);
-                        BlockState state = level.getBlockState(source);
-                        BlockEntity blockEntity = level.getBlockEntity(source);
-                        CompoundTag data = blockEntity == null
-                            ? null
-                            : blockEntity.saveWithFullMetadata(level.registryAccess());
-                        falling.add(new FallingBlock(source, state, data));
-                    }
-                }
-                runStart = -1;
+            int runStart = y;
+            while (y < maxY && !level.getBlockState(new BlockPos(x, y, z)).isAir()) {
+                y++;
+            }
+
+            if (runStart <= minY || !level.getBlockState(new BlockPos(x, runStart - 1, z)).isAir()) {
+                continue;
+            }
+
+            for (int moveY = runStart; moveY < y; moveY++) {
+                BlockPos source = new BlockPos(x, moveY, z);
+                BlockState state = level.getBlockState(source);
+                BlockEntity blockEntity = level.getBlockEntity(source);
+                CompoundTag data = blockEntity == null
+                    ? null
+                    : blockEntity.saveWithFullMetadata(level.registryAccess());
+                falling.add(new FallingBlock(source, state, data));
             }
         }
 
@@ -85,7 +89,7 @@ final class GravityEngine {
             return;
         }
 
-        // Clear every source first, so neighboring falling segments cannot overwrite one another.
+        // Clear all sources first, preserving room for every block to move exactly one block down.
         for (FallingBlock block : falling) {
             level.setBlock(block.source(), Blocks.AIR.defaultBlockState(), 3);
         }
