@@ -3,11 +3,13 @@ package ru.plank.thegravity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.world.level.storage.TagValueInput;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -99,7 +101,9 @@ final class GravityEngine {
             if (block.data() != null) {
                 BlockEntity movedEntity = level.getBlockEntity(destination);
                 if (movedEntity != null) {
-                    movedEntity.loadWithComponents(block.data(), level.registryAccess());
+                    movedEntity.loadWithComponents(
+                        TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), block.data())
+                    );
                     movedEntity.setChanged();
                 }
             }
